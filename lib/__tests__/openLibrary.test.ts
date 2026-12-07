@@ -47,3 +47,28 @@ test('returns a real bundled fallback when no source has usable artwork', async 
   global.fetch = jest.fn().mockImplementation(async (url: string) => url.includes('search.json') ? response([found]) : { ok: false, status: 404 })
   expect(await getBookMetadata('https://www.amazon.com/dp/0804139296')).toMatchObject({ coverUrl: '/covers/default-book.svg' })
 })
+
+test('uses a verified listing image when Open Library and the legacy Amazon URLs lack artwork', async () => {
+  const listing = 'https://www.amazon.com/dp/0804139296'
+  const artwork = 'https://m.media-amazon.com/images/I/book-cover.jpg'
+  const offsite = 'https://example.com/other.jpg'
+  global.fetch = jest.fn().mockImplementation(async (url: string) => {
+    if (url.includes('search.json')) return response([found])
+    if (url === listing) return new Response(
+      `<img id="imgBlkFront" data-old-hires="${offsite}" data-a-dynamic-image='{"${artwork}":[200,300]}'>`
+    )
+    if (url === artwork) return new Response(new Uint8Array(cover))
+    return new Response(null, { status: 404 })
+  })
+
+  expect(await getBookMetadata(listing)).toMatchObject({ coverUrl: artwork })
+  expect(global.fetch).not.toHaveBeenCalledWith(offsite, expect.anything())
+})
+
+test.each(['8776922391', '1464234418'])('uses the reviewed LEGO cover for ASIN %s without external lookups', async asin => {
+  global.fetch = jest.fn()
+  expect(await getBookMetadata(`https://www.amazon.com/dp/${asin}`)).toMatchObject({
+    coverUrl: expect.stringMatching(/^\/covers\/.*\.jpg$/)
+  })
+  expect(global.fetch).not.toHaveBeenCalled()
+})

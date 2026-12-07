@@ -6,6 +6,7 @@ import { downloadCover } from './cover-validation'
 const BATCH_SIZE = 10
 const DELAY_MS = 1000 // 1 second between requests
 const MAX_RETRIES = 3
+const AMAZON_IMAGE_HOSTS = new Set(['m.media-amazon.com', 'images-na.ssl-images-amazon.com'])
 
 interface BookMetadata {
   title: string
@@ -81,7 +82,7 @@ async function extractBookInfo(url: string): Promise<{ asin?: string; title?: st
   return { asin, title, author }
 }
 
-async function scrapeAmazonMetadata(amazonUrl: string): Promise<{ title: string; author: string } | null> {
+async function fetchAmazonProductPage(amazonUrl: string): Promise<cheerio.CheerioAPI | null> {
   try {
     // Filter out video products - they're not books
     if (amazonUrl.includes('/gp/video/') || amazonUrl.includes('/Prime-Video/')) {
@@ -89,9 +90,8 @@ async function scrapeAmazonMetadata(amazonUrl: string): Promise<{ title: string;
       return null
     }
 
-    console.log(`  📥 Scraping Amazon page for metadata...`)
-
     const response = await fetch(amazonUrl, {
+      signal: AbortSignal.timeout(15000),
       headers: {
         'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
         'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
@@ -104,9 +104,15 @@ async function scrapeAmazonMetadata(amazonUrl: string): Promise<{ title: string;
       return null
     }
 
-    const html = await response.text()
-    const $ = cheerio.load(html)
+    return cheerio.load(await response.text())
+  } catch {
+    return null
+  }
+}
 
+function scrapeAmazonMetadata($: cheerio.CheerioAPI | null): { title: string; author: string } | null {
+  if (!$) return null
+  try {
     // Extract title - multiple selectors to try
     let title = $('#productTitle').text().trim() ||
                 $('#ebooksProductTitle').text().trim() ||
@@ -157,7 +163,37 @@ async function scrapeAmazonMetadata(amazonUrl: string): Promise<{ title: string;
   }
 }
 
-async function getAmazonBookCover(amazonUrl: string): Promise<string | null> {
+function amazonProductCoverUrls($: cheerio.CheerioAPI): string[] {
+  const candidates = new Set<string>()
+  for (const element of $('#imgBlkFront, #ebooksImgBlkFront, #landingImage').toArray()) {
+    const image = $(element)
+    const highResolution = image.attr('data-old-hires')
+    if (highResolution) candidates.add(highResolution)
+    const dynamic = image.attr('data-a-dynamic-image')
+    if (dynamic) {
+      try {
+        const images: unknown = JSON.parse(dynamic)
+        if (images && typeof images === 'object' && !Array.isArray(images)) {
+          Object.keys(images).forEach(url => candidates.add(url))
+        }
+      } catch {
+        // The normal src is still a candidate if the gallery data is malformed.
+      }
+    }
+    const src = image.attr('src')
+    if (src) candidates.add(src)
+  }
+  return [...candidates].filter(candidate => {
+    try {
+      const url = new URL(candidate)
+      return url.protocol === 'https:' && !url.port && !url.username && !url.password && AMAZON_IMAGE_HOSTS.has(url.hostname)
+    } catch {
+      return false
+    }
+  }).slice(0, 5)
+}
+
+async function getAmazonBookCover(amazonUrl: string, productPage?: cheerio.CheerioAPI | null): Promise<string | null> {
   try {
     const { asin } = await extractBookInfo(amazonUrl)
     if (!asin) return null
@@ -171,17 +207,26 @@ async function getAmazonBookCover(amazonUrl: string): Promise<string | null> {
       `https://m.media-amazon.com/images/P/${asin}.01.M.jpg`,               // Alternative CDN Medium
     ]
 
-    // Test each URL to see if the image exists
-    for (const imageUrl of imageUrls) {
-      try {
-        await downloadCover(imageUrl)
-        console.log(`✅ Found Amazon cover: ${imageUrl}`)
-        return imageUrl
-      } catch (error) {
-        // Continue to next URL
-        continue
+    const firstUsable = async (urls: string[]): Promise<string | null> => {
+      for (const imageUrl of urls) {
+        try {
+          await downloadCover(imageUrl)
+          console.log(`✅ Found Amazon cover: ${imageUrl}`)
+          return imageUrl
+        } catch {
+          continue
+        }
       }
+      return null
     }
+
+    const direct = await firstUsable(imageUrls)
+    if (direct) return direct
+
+    // Older ASIN-based endpoints can return placeholders even when a listing has cover art.
+    const page = productPage === undefined ? await fetchAmazonProductPage(`https://www.amazon.com/dp/${asin}`) : productPage
+    const listingCover = page ? await firstUsable(amazonProductCoverUrls(page)) : null
+    if (listingCover) return listingCover
 
     console.log(`⚠️ No Amazon cover found for ASIN: ${asin}`)
     return null
@@ -271,8 +316,9 @@ async function getBookMetadata(amazonUrl: string): Promise<BookMetadata | null> 
     console.log('  📸 Attempting Amazon scraping as fallback...')
 
     // Try to scrape title and author from Amazon page
-    const amazonMetadata = await scrapeAmazonMetadata(amazonUrl)
-    const amazonCover = await getAmazonBookCover(amazonUrl)
+    const productPage = await fetchAmazonProductPage(amazonUrl)
+    const amazonMetadata = scrapeAmazonMetadata(productPage)
+    const amazonCover = await getAmazonBookCover(amazonUrl, productPage)
 
     if (amazonMetadata && amazonMetadata.author !== 'Unknown Author') {
       const fallbackMetadata: BookMetadata = {
