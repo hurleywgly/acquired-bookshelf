@@ -31,11 +31,15 @@ test('normalizes valid non-JPEG images to match the R2 .jpg key and MIME type', 
   expect(await sharp(jpeg).metadata()).toMatchObject({ format: 'jpeg', width: 200, height: 300 })
 })
 
-test('reviewed artwork is bundled, decodable, and retained by future ingestion', async () => {
-  const override = bookMetadataOverrides.B007Z96F9E
+test.each([
+  ['B007Z96F9E', 292, 450],
+  ['8776922391', 262, 400],
+  ['1464234418', 392, 500],
+])('reviewed artwork for %s is bundled and decodable', async (asin, width, height) => {
+  const override = bookMetadataOverrides[asin]
   const books = JSON.parse(await readFile(path.join(process.cwd(), 'public/data/books.json'), 'utf8'))
-  expect(books.find((b: { id: string }) => b.id === 'B007Z96F9E').coverUrl).toBe(override.coverUrl)
+  expect(books.find((b: { id: string }) => b.id === asin).coverUrl).toBe(override.coverUrl)
   const buffer = await readFile(path.join(process.cwd(), 'public', override.coverUrl!))
-  expect(await sharp(await normalizeCover(buffer)).metadata()).toMatchObject({ width: 292, height: 450 })
+  expect(await sharp(await normalizeCover(buffer)).metadata()).toMatchObject({ width, height })
   await expect(readFile(path.join(process.cwd(), 'public/covers/default-book.svg'))).resolves.toBeDefined()
 })

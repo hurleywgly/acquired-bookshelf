@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
-import { hasCoverDimensions } from '../../lib/cover-policy'
+import { hasRenderableCoverDimensions } from '../../lib/cover-policy'
 
 type CoverBook = { title: string; author: string; coverUrl: string }
 
@@ -16,7 +16,7 @@ function CoverImage({ book, priority }: { book: CoverBook; priority: boolean }) 
   const [failed, setFailed] = useState(!book.coverUrl)
   const image = useRef<HTMLImageElement>(null)
   const checkImage = (element: HTMLImageElement) => {
-    const usable = hasCoverDimensions(element.naturalWidth, element.naturalHeight)
+    const usable = hasRenderableCoverDimensions(element.naturalWidth, element.naturalHeight)
     setLoaded(usable)
     setFailed(!usable)
   }
@@ -31,6 +31,7 @@ function CoverImage({ book, priority }: { book: CoverBook; priority: boolean }) 
       <div><strong>{book.title}</strong><span>{book.author}</span><small>Cover unavailable</small></div>
     </div>
     {!failed && book.coverUrl && <Image ref={image} src={book.coverUrl} alt={`${book.title} cover`} fill
+      unoptimized={book.coverUrl.startsWith('/covers/')}
       sizes="(max-width: 539px) 45vw, (max-width: 1099px) 30vw, 250px"
       priority={priority} style={{ opacity: loaded ? 1 : 0 }}
       onLoad={event => checkImage(event.currentTarget)} onError={() => { setLoaded(false); setFailed(true) }} />}

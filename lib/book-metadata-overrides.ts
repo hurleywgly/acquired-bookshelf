@@ -1,10 +1,19 @@
-// Reviewed against episode Sources links and bibliographic records on 2026-09-14.
 // Exact ASIN overrides only: no fuzzy substitutions for unresolved products.
 export const bookMetadataOverrides: Record<string, { title: string; author: string; source: string; coverUrl?: string }> = {
   B007Z96F9E: {
     title: 'Top of the Rock: Inside the Rise and Fall of Must See TV', author: 'Warren Littlefield',
     coverUrl: '/covers/top-of-the-rock-9780307739766.jpg',
     source: 'https://www.penguinrandomhouse.com/books/203845/top-of-the-rock-by-warren-littlefield-former-nbc-president-of-entertainment-with-t-r-pearson/9780307739766/'
+  },
+  '8776922391': {
+    title: 'Miraklet i LEGO', author: 'Niels Lunde',
+    coverUrl: '/covers/miraklet-i-lego-9788776922399.jpg',
+    source: 'https://www.plusbog.dk/miraklet-i-lego-niels-lunde-9788776922399'
+  },
+  '1464234418': {
+    title: 'The Secret Life of LEGO Bricks: The Story of a Design Icon', author: 'Daniel Konstanski',
+    coverUrl: '/covers/the-secret-life-of-lego-bricks-9781464234415.jpg',
+    source: 'https://www.sourcebooks.com/9781464234415-the-secret-life-of-lego-bricks-hc.html'
   },
   '1665273631': {
     title: 'Built from Scratch', author: 'Bernie Marcus',
