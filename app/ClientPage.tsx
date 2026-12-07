@@ -7,6 +7,7 @@ import { Book } from '@/lib/data'
 import { groupBooksByEpisode } from '@/lib/groupBooks'
 import { episodeKey, filterShelf, normalizeSearch } from '@/lib/shelfSearch'
 import IntroModal from './components/IntroModal'
+import BookCover from './components/BookCover'
 import './bookshelf.css'
 
 const podcastLinks = [
@@ -14,14 +15,6 @@ const podcastLinks = [
   { name: 'Apple Podcasts', icon: '/apple-podcast-icon.svg', url: 'https://podcasts.apple.com/us/podcast/acquired/id1050462261' },
   { name: 'YouTube', icon: '/youtube-icon.svg', url: 'https://www.youtube.com/c/AcquiredFM' },
 ]
-
-function Cover({ book, priority }: { book: Book; priority: boolean }) {
-  const [failed, setFailed] = useState(false)
-  return <div className="cover">{failed ? <div className="cover-fallback">{book.title}</div> :
-    <Image src={book.coverUrl} alt={`${book.title} cover`} fill
-      sizes="(max-width: 539px) 45vw, (max-width: 1099px) 30vw, 250px"
-      priority={priority} onError={() => setFailed(true)} />}</div>
-}
 
 export default function ClientPage({ initialBooks }: { initialBooks: Book[] }) {
   const [query, setQuery] = useState('')
@@ -81,7 +74,7 @@ export default function ClientPage({ initialBooks }: { initialBooks: Book[] }) {
             <footer><b>Charles T. Munger</b>Poor Charlie&apos;s Almanack</footer>
           </aside>}
           {filtered.map((book, i) => <a className="book" key={`${episodeKey(book)}:${book.id}:${i}`} href={book.amazonUrl} target="_blank" rel="noopener noreferrer" aria-label={`${book.title} by ${book.author} — view on Amazon`}>
-            <p className="episode-label"><span>{book.episodeRef?.name || 'Acquired'}</span></p><Cover book={book} priority={i < 6} />
+            <p className="episode-label"><span>{book.episodeRef?.name || 'Acquired'}</span></p><BookCover book={book} priority={i < 6} />
             <div className="caption"><small className="category">{book.category || 'Books'}</small><h2 className="title">{book.title}</h2><p className="author">{book.author}</p></div>
           </a>)}
         </div></div>

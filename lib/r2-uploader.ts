@@ -4,6 +4,7 @@
  */
 
 import { S3Client, PutObjectCommand, HeadObjectCommand } from '@aws-sdk/client-s3'
+import { downloadCover, normalizeCover } from './cover-validation'
 
 interface R2Config {
   accountId: string
@@ -58,21 +59,21 @@ export class R2Uploader {
    * Upload a file to R2
    * @param key - The file path/key in R2 (e.g., "covers/book-id.jpg")
    * @param buffer - The file buffer to upload
-   * @param contentType - MIME type (default: image/jpeg)
+   * Decodes and normalizes cover bytes to match the JPEG key and MIME type.
    * @returns Public URL of the uploaded file
    */
   async uploadFile(
     key: string,
-    buffer: Buffer,
-    contentType: string = 'image/jpeg'
+    buffer: Buffer
   ): Promise<string> {
     try {
+      const jpeg = await normalizeCover(buffer)
       await this.s3Client.send(
         new PutObjectCommand({
           Bucket: this.bucketName,
           Key: key,
-          Body: buffer,
-          ContentType: contentType,
+          Body: jpeg,
+          ContentType: 'image/jpeg',
         })
       )
 
@@ -81,6 +82,16 @@ export class R2Uploader {
     } catch (error) {
       console.error(`Error uploading to R2: ${key}`, error)
       throw error
+    }
+  }
+
+  private async hasValidCover(key: string): Promise<boolean> {
+    if (!(await this.fileExists(key))) return false
+    try {
+      await downloadCover(`${this.publicUrl}/${key}`)
+      return true
+    } catch {
+      return false
     }
   }
 
@@ -100,21 +111,14 @@ export class R2Uploader {
 
     try {
       // Check if file already exists
-      if (skipIfExists && (await this.fileExists(key))) {
+      if (skipIfExists && (await this.hasValidCover(key))) {
         console.log(`  ⏭️  Cover already exists in R2: ${bookId}.jpg`)
         return `${this.publicUrl}/${key}`
       }
 
       // Download image
       console.log(`  📥 Downloading: ${imageUrl}`)
-      const response = await fetch(imageUrl)
-
-      if (!response.ok) {
-        throw new Error(`Failed to download image: ${response.status}`)
-      }
-
-      const arrayBuffer = await response.arrayBuffer()
-      const buffer = Buffer.from(arrayBuffer)
+      const buffer = await downloadCover(imageUrl)
 
       // Upload to R2
       console.log(`  📤 Uploading to R2: ${key}`)
@@ -144,7 +148,7 @@ export class R2Uploader {
 
     try {
       // Check if file already exists
-      if (skipIfExists && (await this.fileExists(key))) {
+      if (skipIfExists && (await this.hasValidCover(key))) {
         console.log(`  ⏭️  Cover already exists in R2: ${bookId}.jpg`)
         return `${this.publicUrl}/${key}`
       }

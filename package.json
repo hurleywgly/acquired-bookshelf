@@ -18,6 +18,7 @@
     "analyze-data": "npx tsx scripts/analyze-current-data.ts",
     "migrate-storage": "npx tsx scripts/migrate-to-enhanced-storage.ts",
     "test": "jest",
+    "audit:covers": "tsx scripts/audit-covers.ts",
     "test:watch": "jest --watch"
   },
   "dependencies": {
@@ -37,6 +38,7 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "shadcn-ui": "^0.2.3",
+    "sharp": "^0.34.5",
     "tailwind-merge": "^2.5.5",
     "zustand": "^5.0.3"
   },

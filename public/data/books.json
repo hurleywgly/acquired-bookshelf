@@ -1,5 +1,80 @@
 [
   {
+    "id": "0307951618",
+    "title": "Brick by Brick: How LEGO Rewrote the Rules of Innovation and Conquered the Global Toy Industry",
+    "author": "David Robertson and Bill Breen",
+    "coverUrl": "/covers/brick-by-brick-9780307951618.jpg",
+    "amazonUrl": "https://www.amazon.com/dp/0307951618",
+    "category": "Business",
+    "episodeRef": {
+      "name": "LEGO",
+      "seasonNumber": 2026,
+      "episodeNumber": 4,
+      "slug": "lego",
+      "seasonName": "Fall 2026"
+    }
+  },
+  {
+    "id": "8776922391",
+    "title": "Miraklet i LEGO",
+    "author": "Niels Lunde",
+    "coverUrl": "/covers/miraklet-i-lego-9788776922399.jpg",
+    "amazonUrl": "https://www.amazon.com/dp/8776922391",
+    "category": "Business",
+    "episodeRef": {
+      "name": "LEGO",
+      "seasonNumber": 2026,
+      "episodeNumber": 4,
+      "slug": "lego",
+      "seasonName": "Fall 2026"
+    }
+  },
+  {
+    "id": "1452182264",
+    "title": "LEGO The Art of the Minifigure",
+    "author": "Brian Barrett",
+    "coverUrl": "/covers/lego-the-art-of-the-minifigure-9781452182261.jpg",
+    "amazonUrl": "https://www.amazon.com/dp/1452182264",
+    "category": "History",
+    "episodeRef": {
+      "name": "LEGO",
+      "seasonNumber": 2026,
+      "episodeNumber": 4,
+      "slug": "lego",
+      "seasonName": "Fall 2026"
+    }
+  },
+  {
+    "id": "0063258021",
+    "title": "The LEGO Story: How a Little Toy Sparked the World's Imagination",
+    "author": "Jens Andersen",
+    "coverUrl": "/covers/the-lego-story-9780063258020.jpg",
+    "amazonUrl": "https://www.amazon.com/dp/0063258021",
+    "category": "History",
+    "episodeRef": {
+      "name": "LEGO",
+      "seasonNumber": 2026,
+      "episodeNumber": 4,
+      "slug": "lego",
+      "seasonName": "Fall 2026"
+    }
+  },
+  {
+    "id": "1464234418",
+    "title": "The Secret Life of LEGO Bricks: The Story of a Design Icon",
+    "author": "Daniel Konstanski",
+    "coverUrl": "/covers/the-secret-life-of-lego-bricks-9781464234415.jpg",
+    "amazonUrl": "https://www.amazon.com/dp/1464234418",
+    "category": "History",
+    "episodeRef": {
+      "name": "LEGO",
+      "seasonNumber": 2026,
+      "episodeNumber": 4,
+      "slug": "lego",
+      "seasonName": "Fall 2026"
+    }
+  },
+  {
     "id": "0679757473",
     "title": "Walt Disney",
     "author": "Neal Gabler",
@@ -122,7 +197,7 @@
     "id": "B007Z96F9E",
     "title": "Top of the Rock: Inside the Rise and Fall of Must See TV",
     "author": "Warren Littlefield",
-    "coverUrl": "https://pub-d21319a05b8646c1928e289444e77283.r2.dev/covers/B007Z96F9E.jpg",
+    "coverUrl": "/covers/top-of-the-rock-9780307739766.jpg",
     "amazonUrl": "https://www.amazon.com/dp/B007Z96F9E",
     "category": "Business",
     "episodeRef": {

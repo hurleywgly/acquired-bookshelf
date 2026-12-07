@@ -1,6 +1,11 @@
 // Reviewed against episode Sources links and bibliographic records on 2026-09-14.
 // Exact ASIN overrides only: no fuzzy substitutions for unresolved products.
-export const bookMetadataOverrides: Record<string, { title: string; author: string; source: string }> = {
+export const bookMetadataOverrides: Record<string, { title: string; author: string; source: string; coverUrl?: string }> = {
+  B007Z96F9E: {
+    title: 'Top of the Rock: Inside the Rise and Fall of Must See TV', author: 'Warren Littlefield',
+    coverUrl: '/covers/top-of-the-rock-9780307739766.jpg',
+    source: 'https://www.penguinrandomhouse.com/books/203845/top-of-the-rock-by-warren-littlefield-former-nbc-president-of-entertainment-with-t-r-pearson/9780307739766/'
+  },
   '1665273631': {
     title: 'Built from Scratch', author: 'Bernie Marcus',
     source: 'https://www.acquired.fm/episodes/home-depot'
