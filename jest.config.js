@@ -6,6 +6,7 @@ const config = {
   transform: {
     '^.+\\.tsx?$': ['ts-jest', {
       useESM: true,
+      tsconfig: { jsx: 'react-jsx' },
     }],
   },
 };

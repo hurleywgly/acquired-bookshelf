@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450">
+  <rect width="300" height="450" fill="#e1eee5"/>
+  <path d="M44 30v390" stroke="#07543e" stroke-width="2"/>
+  <text x="165" y="220" fill="#07543e" font-family="Georgia,serif" font-size="22" text-anchor="middle">Cover unavailable</text>
+</svg>

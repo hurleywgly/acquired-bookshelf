@@ -318,7 +318,7 @@ class OptimizedScraper {
 
       const bookId = this.extractASIN(amazonUrl)
       if (!bookId) continue
-      let coverUrl = metadata.coverUrl || '/covers/default-book.jpg'
+      let coverUrl = metadata.coverUrl || '/covers/default-book.svg'
 
       if (this.r2Uploader && metadata.coverUrl && !metadata.coverUrl.startsWith('/')) {
         console.log(`  Processing cover for: ${metadata.title}`)

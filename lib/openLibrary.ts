@@ -1,5 +1,6 @@
 import * as cheerio from 'cheerio'
 import { bookMetadataOverrides } from './book-metadata-overrides'
+import { downloadCover } from './cover-validation'
 
 // Rate limiting configuration
 const BATCH_SIZE = 10
@@ -173,11 +174,9 @@ async function getAmazonBookCover(amazonUrl: string): Promise<string | null> {
     // Test each URL to see if the image exists
     for (const imageUrl of imageUrls) {
       try {
-        const response = await fetch(imageUrl, { method: 'HEAD' })
-        if (response.ok && response.headers.get('content-type')?.startsWith('image/')) {
-          console.log(`✅ Found Amazon cover: ${imageUrl}`)
-          return imageUrl
-        }
+        await downloadCover(imageUrl)
+        console.log(`✅ Found Amazon cover: ${imageUrl}`)
+        return imageUrl
       } catch (error) {
         // Continue to next URL
         continue
@@ -197,7 +196,7 @@ async function getBookMetadata(amazonUrl: string): Promise<BookMetadata | null> 
     const { asin, title } = await extractBookInfo(amazonUrl)
     const reviewed = asin ? bookMetadataOverrides[asin] : undefined
     if (reviewed) return { title: reviewed.title, author: reviewed.author,
-      coverUrl: await getAmazonBookCover(amazonUrl) || '/covers/default-book.jpg', subjects: [] }
+      coverUrl: reviewed.coverUrl || await getAmazonBookCover(amazonUrl) || '/covers/default-book.svg', subjects: [] }
     let bookData = null
 
     // First try by ASIN if available
@@ -235,10 +234,13 @@ async function getBookMetadata(amazonUrl: string): Promise<BookMetadata | null> 
     if (bookData) {
       // Try to get Open Library cover first, then fallback to Amazon
       let coverUrl = bookData.cover_i 
-        ? `https://covers.openlibrary.org/b/id/${bookData.cover_i}-L.jpg`
+        ? `https://covers.openlibrary.org/b/id/${bookData.cover_i}-L.jpg?default=false`
         : undefined
 
-      // If no Open Library cover, try Amazon as fallback
+      if (coverUrl) {
+        try { await downloadCover(coverUrl) } catch { coverUrl = undefined }
+      }
+      // Missing and invalid Open Library covers both fall through to Amazon.
       if (!coverUrl) {
         console.log('  📸 No Open Library cover found, trying Amazon...')
         coverUrl = await getAmazonBookCover(amazonUrl) ?? undefined
@@ -247,7 +249,7 @@ async function getBookMetadata(amazonUrl: string): Promise<BookMetadata | null> 
       const metadata: BookMetadata = {
         title: bookData.title || 'Unknown Title',
         author: bookData.author_name?.[0] || 'Unknown Author',
-        coverUrl: coverUrl || '/covers/default-book.jpg',
+        coverUrl: coverUrl || '/covers/default-book.svg',
         firstPublishYear: bookData.first_publish_year,
         isbn: bookData.isbn?.[0],
         olid: bookData.key?.replace('/works/', ''),
@@ -276,7 +278,7 @@ async function getBookMetadata(amazonUrl: string): Promise<BookMetadata | null> 
       const fallbackMetadata: BookMetadata = {
         title: amazonMetadata?.title || 'Unknown Title',
         author: amazonMetadata?.author || 'Unknown Author',
-        coverUrl: amazonCover || '/covers/default-book.jpg',
+        coverUrl: amazonCover || '/covers/default-book.svg',
         subjects: []
       }
 
